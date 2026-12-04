@@ -155,7 +155,7 @@ export function createDesk({dir,ownerKey,agentKey,remote,persistence,mediaLimit=
     await m.connect(transport);await transport.handleRequest(req,res,req.body);
   });
   app.all('/mcp',(_,res)=>res.sendStatus(405));
-  app.use((err,req,res,next)=>{if(res.headersSent)return next(err);res.status(err.status??(err instanceof z.ZodError?400:500)).json({error:err instanceof z.ZodError?'Check the required fields and formats.':err.status?err.message:'Something went wrong.'})});
+  app.use((err,req,res,next)=>{if(res.headersSent)return next(err);if(!err.status&&!(err instanceof z.ZodError))console.error('House request failed',{method:req.method,path:req.path,code:/^[A-Z0-9_]{2,60}$/.test(err.code??'')?err.code:'UNEXPECTED'});res.status(err.status??(err instanceof z.ZodError?400:500)).json({error:err instanceof z.ZodError?'Check the required fields and formats.':err.status?err.message:'Something went wrong.'})});
   return {app,db};
 }
 export async function createDeskFromEnv(env=process.env){

@@ -18,14 +18,14 @@ export function Desk(){
  const choose=p=>{setSelected(p.id);setAudit(null)};
  async function call(path,{method='GET',data,body,headers={},withKey=key}={}){
   const res=await fetch('/api'+path,{method,body:data===undefined?body:JSON.stringify(data),headers:{Authorization:'Bearer '+withKey,...(data===undefined?{}:{'Content-Type':'application/json'}),...headers}});
-  if(!res.ok)throw new Error((await res.json().catch(()=>({}))).error??'Request failed');
+  if(!res.ok){const failure=new Error((await res.json().catch(()=>({}))).error??'Request failed');failure.status=res.status;throw failure;}
   return res;
  }
  async function reload(withKey=key){const next=await (await call('/workspace',{withKey})).json();if(!signingOut.current&&activeKey.current===withKey){setState(next);setLoadedKey(withKey)}return next}
  useEffect(()=>{
   if(!key||signingOut.current){setState(null);setLoadedKey('');return}
   let current=true;
-  call('/workspace',{withKey:key}).then(r=>r.json()).then(value=>{if(current&&!signingOut.current&&activeKey.current===key){setState(value);setLoadedKey(key);setMessage('')}}).catch(()=>{if(current&&!signingOut.current){setState(null);setLoadedKey('');setMessage('This account does not have access to House.')}});
+  call('/workspace',{withKey:key}).then(r=>r.json()).then(value=>{if(current&&!signingOut.current&&activeKey.current===key){setState(value);setLoadedKey(key);setMessage('')}}).catch(error=>{if(current&&!signingOut.current){setState(null);setLoadedKey('');setMessage(error.status===401||error.status===403?'This account does not have access to House.':'House could not load the workspace. Reload the page to try again.')}});
   return ()=>{current=false};
  },[key]);
  const run=f=>async (...p)=>{setMessage('');try{await f(...p);}catch(e){setMessage(e.message)}};
