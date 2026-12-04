@@ -1,0 +1,1 @@
+{"name":"@three-acts/web","private":true,"type":"module","scripts":{"build":"vite build"},"dependencies":{"@three-acts/workspace":"*","react":"^19.0.0","react-dom":"^19.0.0"},"devDependencies":{"@tailwindcss/vite":"^4.3.5","tailwindcss":"^4.3.5","vite":"^8.0.0"}}

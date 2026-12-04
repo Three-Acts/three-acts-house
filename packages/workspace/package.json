@@ -1,0 +1,1 @@
+{"name":"@three-acts/workspace","version":"0.1.0","private":true,"type":"module","exports":"./Desk.jsx","dependencies":{"@base-ui/react":"^1.9.0","@supabase/supabase-js":"2.120.0","@three-acts/core":"*","react":"^19.0.0"}}

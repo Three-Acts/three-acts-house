@@ -1,0 +1,7 @@
+@import 'tailwindcss';
+@source '../../packages/workspace';
+
+@theme {
+  --color-house-muted: #a0a5a1;
+  --color-house-focus: #a7caec;
+}
