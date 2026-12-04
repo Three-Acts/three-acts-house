@@ -1,4 +1,4 @@
-import React,{useEffect,useState} from 'react';
+import React,{useEffect,useRef,useState} from 'react';
 import {statuses,initials,fmtDate,inSast,startOfDay,addDays,scheduledDay,weekOf} from '@three-acts/core';
 import {Brand, EmptyState, PanelHeader} from './HouseUI.jsx';
 import {PostEditor} from './PostEditor.jsx';
@@ -35,7 +35,7 @@ export function Desk(){
  async function download(a){const res=await call('/assets/'+a.id),url=URL.createObjectURL(await res.blob());const link=document.createElement('a');link.href=url;link.download=a.name;link.click();setTimeout(()=>URL.revokeObjectURL(url),2000)}
  async function action(p,kind,details={}){await call('/posts/'+p.id+'/'+kind,{method:'POST',data:{revision:p.revision,...details}});await reload();setAudit(null)}
  function submit(e){e.preventDefault();const fd=new FormData(e.currentTarget),data=Object.fromEntries(fd);data.assets=fd.getAll('assets');if(data.scheduled)data.scheduled=new Date(data.scheduled+':00+02:00').toISOString();return (async()=>{const r=await call(editing.id?'/posts/'+editing.id:'/posts',{method:editing.id?'PUT':'POST',data:editing.id?{post:data,revision:editing.revision}:data});const post=await r.json();setEditing(null);await reload();setView('queue');choose(post)})()}
- if(!state||!key||loadedKey!==key)return <SignIn mode={session.mode} ready={session.ready} error={message||session.error} onSignIn={run(async input=>{signingOut.current=false;const next=await session.credentials(input);if(session.mode==='local'){await reload(next);session.acceptLocalToken(next)}})}/>;
+ if(!state||!key||loadedKey!==key)return <SignIn mode={session.mode} ready={session.ready} error={message||session.error} onEmailLink={session.emailLink} onSignIn={async input=>{setMessage('');signingOut.current=false;if(session.mode==='local'){const next=await session.credentials(input);activeKey.current=next;await reload(next);session.acceptLocalToken(next)}else{await session.credentials(input)}}}/>;
  const posts=state.posts.filter(p=>view==='review'?p.status==='review':view==='history'?['published','blocked','cancelled'].includes(p.status):view==='queue'?!['published','cancelled'].includes(p.status):true);
  const current=posts.find(p=>p.id===selected)??posts[0];
  const counts={queue:state.posts.filter(p=>!['published','cancelled'].includes(p.status)).length,review:state.posts.filter(p=>p.status==='review').length};

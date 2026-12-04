@@ -21,7 +21,7 @@ export function useHouseSession(){
       setConfig(next);
       if(next.mode==='supabase'){
         if(!next.url||!next.publishableKey)throw new Error('House sign-in is not configured.');
-        const sdk=createClient(next.url,next.publishableKey,{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+        const sdk=createClient(next.url,next.publishableKey,{auth:{storage:window.sessionStorage,persistSession:true,autoRefreshToken:true,detectSessionInUrl:true}});
         setClient(sdk);
         subscription=sdk.auth.onAuthStateChange((_event,session)=>{
           if(!controller.signal.aborted){setToken(session?.access_token??'');setReady(true)}
@@ -39,9 +39,16 @@ export function useHouseSession(){
     if(failure||!data.session)throw new Error('Could not sign in with those details.');
     return data.session.access_token;
   }
+  async function emailLink(email){
+    if(!client)throw new Error('House sign-in is not ready.');
+    const {error:failure}=await client.auth.signInWithOtp({
+      email:email.trim(),options:{shouldCreateUser:false,emailRedirectTo:window.location.origin+'/'}
+    });
+    if(failure)throw new Error('Could not send a sign-in link. Use the authorised House email and try again in a minute.');
+  }
   async function signOut(){
     if(client)await client.auth.signOut({scope:'local'});
     setToken('');
   }
-  return {mode:config?.mode,token,error,ready,credentials,signOut,acceptLocalToken(value){if(config?.mode==='local')setToken(value)}};
+  return {mode:config?.mode,token,error,ready,credentials,emailLink,signOut,acceptLocalToken(value){if(config?.mode==='local')setToken(value)}};
 }
